@@ -963,12 +963,18 @@ node scripts/build-market.mjs --out ./dist-market
     "apiVersion": 5,
     "url": "https://cdn.example.com/my-plugin-1.0.0.zip",
     "sha256": "…",
-    "permissions": ["storage", "network:api.example.com"]
+    "permissions": ["storage", "network:api.example.com"],
+    "readme": {
+      "zh": "https://cdn.example.com/readme.zh.md",
+      "en": "https://cdn.example.com/readme.en.md"
+    }
   }]
 }
 ```
 
 `url` 可以是相对 `index.json` 的路径（官方 `build-market.mjs` 就这么写，市场目录整体搬到别处仍然可用）。`apiVersion` 会用于下载前的兼容性预检；缺了它就要等装的时候才发现版本不兼容。
+
+`readme`（可选）声明插件中心详情页展示的文档地址，值是 markdown 文件的 URL，同样可以是相对 `index.json` 的路径。客户端优先用它；缺这个字段（或某个语言）时才会去猜「GitHub release 的 tag 下同名文件」——后者只对 GitHub 托管的市场成立，而且打的是 `raw.githubusercontent.com`，可能单独不可达。声明了它，私有镜像和自定义 CDN 才拿得到文档。
 
 4. 宿主安装流：拉索引 → 下载 zip → sha256 校验 → 版本协商 → 原子解压 → 授权确认 → 激活
 
