@@ -167,7 +167,7 @@ npm install
 | `id` | `com.example.note` | 全应用唯一。建议与目录名一致（市场安装以 `id` 作为目录名） |
 | `name` | 便签 | 界面里显示的名字 |
 | `version` | 0.1.0 | 你自己的版本号 |
-| `apiVersion` | 5 | 你照哪一版插件协议写的。宿主支持一个区间（当前 3 – 5），落进去就能加载 |
+| `apiVersion` | 13 | 你照哪一版插件协议写的。宿主支持一个区间（当前 3 – 13），落进去就能加载 |
 | `backend` | ./dist/main.mjs | 后端入口。省略这个字段 = 纯面板插件 |
 | `permissions` | ["storage"] | 要用 `storage.*` 能力（存便签）就得声明它。安装时用户会看到并确认 |
 | `contributes.tools` | 两个工具 | `name` 全应用唯一；`description` 是 agent 决定调不调它的依据；`inputSchema` 用标准 JSON Schema 描述参数；`readOnly: true` 声明此工具只读不写 |
@@ -963,12 +963,18 @@ node scripts/build-market.mjs --out ./dist-market
     "apiVersion": 5,
     "url": "https://cdn.example.com/my-plugin-1.0.0.zip",
     "sha256": "…",
-    "permissions": ["storage", "network:api.example.com"]
+    "permissions": ["storage", "network:api.example.com"],
+    "readme": {
+      "zh": "https://cdn.example.com/readme.zh.md",
+      "en": "https://cdn.example.com/readme.en.md"
+    }
   }]
 }
 ```
 
 `url` 可以是相对 `index.json` 的路径（官方 `build-market.mjs` 就这么写，市场目录整体搬到别处仍然可用）。`apiVersion` 会用于下载前的兼容性预检；缺了它就要等装的时候才发现版本不兼容。
+
+`readme`（可选）声明插件中心详情页展示的文档地址，值是 markdown 文件的 URL，同样可以是相对 `index.json` 的路径。客户端优先用它；缺这个字段（或某个语言）时才会去猜「GitHub release 的 tag 下同名文件」——后者只对 GitHub 托管的市场成立，而且打的是 `raw.githubusercontent.com`，可能单独不可达。声明了它，私有镜像和自定义 CDN 才拿得到文档。
 
 4. 宿主安装流：拉索引 → 下载 zip → sha256 校验 → 版本协商 → 原子解压 → 授权确认 → 激活
 
@@ -980,17 +986,16 @@ node scripts/build-market.mjs --out ./dist-market
 
 ---
 
-## 10. 现成模板：连接器插件
+## 10. 参考实现：官方插件仓库
 
-把外部业务系统（ERP / CRM / 工单）接进来，仓库里有现成脚手架：**`templates/connector-plugin/`**。复制、把 `NAME` 全局替换成你的系统标识、改三处就好：
+首方插件全部开源，是照着写自己插件时最好的起点——源码、构建脚本、发布流程都在仓库里，和你的插件走同一套 SDK、同一套构建方式：
 
-| 改哪 | 改什么 |
-|---|---|
-| `src/backend/index.ts` → `fetchRecords()` | 换成对你系统的 HTTP API 调用 |
-| `src/backend/index.ts` → `toListItems()` | 把 API 记录映射成面板行 |
-| `manifest.json` | id / 名称 / 权限 |
+- [PiWork-Plugin-Tasks](https://github.com/PiWorkAgent/PiWork-Plugin-Tasks) — 面板 + 工具 + 私有存储 + 通知，最接近「把业务数据接进来」的场景
+- [PiWork-Plugin-Browser](https://github.com/PiWorkAgent/PiWork-Plugin-Browser) — 浏览器自动化与受管页面
+- [PiWork-Plugin-Files](https://github.com/PiWorkAgent/PiWork-Plugin-Files) — 文件查看器面板
+- [PiWork-Plugin-Editor](https://github.com/PiWorkAgent/PiWork-Plugin-Editor) — 编辑器、LSP 受管子进程、工作区文件读写
 
-它和官方插件走**同一套** SDK 和同一套构建方式，照着写不会踩旧坑。
+写新插件时，复制任意一个仓库作为起点，改 `manifest.json` 的 id/名称/版本，再把 `src/` 里的逻辑换成你要做的事情即可。
 
 ---
 
@@ -1003,7 +1008,7 @@ node scripts/build-market.mjs --out ./dist-market
 | `id` | ✅ | 反向 DNS 格式（`com.company.plugin`），也是目录名 |
 | `name` | ✅ | 显示名称 |
 | `version` | ✅ | 你的版本号，semver |
-| `apiVersion` | ✅* | 你照哪一版协议写的。宿主按**支持区间**判定：当前 **3 – 5**，落区间内即可加载；低于下限提示"插件太旧"，高于上限提示"请升级客户端"（市场目录里就会标出来，不会装到一半才失败）。协议只加功能时只抬上限，你的插件不受影响；只有破坏性变更才抬下限。(*文档示例请务必写上；省略时按历史遗留插件放行) |
+| `apiVersion` | ✅* | 你照哪一版协议写的。宿主按**支持区间**判定：当前 **3 – 13**，落区间内即可加载；低于下限提示"插件太旧"，高于上限提示"请升级客户端"（市场目录里就会标出来，不会装到一半才失败）。协议只加功能时只抬上限，你的插件不受影响；只有破坏性变更才抬下限。(*文档示例请务必写上；省略时按历史遗留插件放行) |
 | `description` | — | 一句话说明（插件中心显示） |
 | `engines` | — | 宿主版本约束 `{ "pi-desktop": ">=0.1.0" }` |
 | `backend` | — | 后端入口（相对路径）；省略则纯 UI 插件 |
