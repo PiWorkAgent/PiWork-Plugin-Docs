@@ -17,7 +17,8 @@
         "entry": "./ui/index.html",
         "keepAlive": "lru",
         "region": "right",
-        "order": 900
+        "order": 900,
+        "description": "插件开发文档：manifest 规范、面板 API 与后端能力"
       }
     ]
   }
